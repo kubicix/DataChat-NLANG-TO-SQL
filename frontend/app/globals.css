@@ -1,0 +1,130 @@
+@import "tailwindcss";
+
+/* DataChat — Cosmic Aurora design tokens (see design.md) */
+@theme {
+  --color-night: #020617;
+  --color-night-2: #0b1120;
+  --color-surface: #0f172a;
+  --color-fg: #f8fafc;
+  --color-muted: #94a3b8;
+  --color-lavender: #c084fc;
+  --color-aurora-purple: #8b5cf6;
+  --color-aurora-pink: #ec4899;
+  --color-aurora-teal: #14b8a6;
+
+  --font-display: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+  body {
+    background-color: var(--color-night);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: rgba(192, 132, 252, 0.3);
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(192, 132, 252, 0.25) transparent;
+  }
+}
+
+/* ---- signature surfaces ------------------------------------------------ */
+
+.dot-grid {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.glass {
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.glass-strong {
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.aurora-text {
+  background: linear-gradient(110deg, #e9d5ff 0%, #c084fc 28%, #ec4899 60%, #2dd4bf 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* gradient hairline ring for the primary control */
+.gradient-ring {
+  position: relative;
+}
+.gradient-ring::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(120deg, #8b5cf6, #ec4899, #14b8a6);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* ---- aurora wave behind the hero --------------------------------------- */
+
+.aurora-wave {
+  position: absolute;
+  inset-inline: -10%;
+  bottom: -22%;
+  height: 62vh;
+  filter: blur(70px);
+  opacity: 0.7;
+  background:
+    radial-gradient(40% 60% at 20% 80%, rgba(139, 92, 246, 0.75), transparent 70%),
+    radial-gradient(45% 60% at 55% 92%, rgba(236, 72, 153, 0.7), transparent 70%),
+    radial-gradient(45% 65% at 85% 80%, rgba(20, 184, 166, 0.78), transparent 70%);
+  animation: aurora-drift 16s ease-in-out infinite alternate;
+}
+
+@keyframes aurora-drift {
+  0% {
+    transform: translate3d(-3%, 0, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(4%, -4%, 0) scale(1.08);
+  }
+}
+
+/* streamed thinking lines */
+@keyframes line-in {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+.line-in {
+  animation: line-in 0.35s ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora-wave,
+  .line-in {
+    animation: none;
+  }
+}

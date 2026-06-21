@@ -1,0 +1,40 @@
+[project]
+name = "datachat"
+version = "0.1.0"
+description = "DataChat — Local Text-to-SQL Analytics Chatbot (NL -> SQL -> NL)"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "sqlalchemy[asyncio]>=2.0",
+    "aiosqlite>=0.20",
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+    "httpx>=0.27",
+    "sqlglot>=25.0",
+    "langgraph>=0.2",
+    "langchain-core>=0.3",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    "asgi-lifespan>=2.1",
+    "ruff>=0.5",
+]
+
+# No [build-system]: uv treats this as an application (virtual project),
+# installs deps into the venv without trying to build/package src/.
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
