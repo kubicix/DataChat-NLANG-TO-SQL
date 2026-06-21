@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useCallback } from "react";
 
 import { useChatSocket } from "@/lib/useChatSocket";
 
@@ -13,12 +13,41 @@ const SUGGESTIONS = [
   "Top 5 best-selling genres",
 ];
 
+/** How many px from the bottom counts as "at the bottom" */
+const SCROLL_THRESHOLD = 120;
+
 export function ChatExperience() {
   const { turns, connected, busy, ask } = useChatSocket();
   const bottomRef = useRef<HTMLDivElement>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
 
+  /**
+   * True when the user is close enough to the bottom that we should
+   * keep auto-scrolling. Flips to false the moment they scroll up.
+   */
+  const isAtBottom = useRef(true);
+  const prevTurnsLength = useRef(0);
+
+  // Track whether user is near the bottom
+  const onScroll = useCallback(() => {
+    const el = scrollContainerRef.current;
+    if (!el) return;
+    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+    isAtBottom.current = distanceFromBottom <= SCROLL_THRESHOLD;
+  }, []);
+
+  // Auto-scroll only when appropriate
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    const newTurnAdded = turns.length > prevTurnsLength.current;
+    prevTurnsLength.current = turns.length;
+
+    // Always scroll for a brand-new user message (turn just submitted)
+    const lastTurn = turns[turns.length - 1];
+    const userJustSent = newTurnAdded && lastTurn?.role === "user";
+
+    if (userJustSent || isAtBottom.current) {
+      bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    }
   }, [turns]);
 
   // ---- Hero (empty) state -------------------------------------------------
@@ -57,8 +86,13 @@ export function ChatExperience() {
 
   // ---- Conversation state -------------------------------------------------
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 md:px-6">
-      <div className="flex-1 space-y-6 py-6">
+    <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 md:px-6 overflow-hidden">
+      {/* Scrollable messages area */}
+      <div
+        ref={scrollContainerRef}
+        onScroll={onScroll}
+        className="flex-1 space-y-6 py-6 overflow-y-auto"
+      >
         {turns.map((turn) =>
           turn.role === "user" ? (
             <div key={turn.id} className="flex justify-end">

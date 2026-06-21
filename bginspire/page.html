@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, shrink-to-fit=no, viewport-fit=cover">
+    
+    <!-- Local CSS Fonts and Stylesheets from saved files -->
+    <link href="./assets/fonts.css" rel="stylesheet">
+    <link href="./assets/fonts-1.css" rel="stylesheet">
+    <link href="./assets/fonts-2.css" rel="stylesheet" media="all">
+    <link href="./assets/fonts-3.css" rel="stylesheet" media="all">
+    
+    <!-- Favicons -->
+    <link rel="shortcut icon" href="https://www.gstatic.com/labs-code/stitch/favicon.ico">
+    
+    <title>Stitch - AI ile Tasarım Yapın</title>
+    
+    <link rel="stylesheet" href="./assets/util.css">
+    <link rel="stylesheet" href="./assets/index.css">
+
+    <style>
+        /* Smooth scrolling and premium styling details */
+        html {
+            scroll-behavior: smooth;
+            background: #000;
+        }
+        
+        .backdrop-blur-glass {
+            backdrop-filter: blur(24px);
+            background: rgba(30, 32, 36, 0.7) !important;
+            border: 1px solid rgba(255, 255, 255, 0.08) !important;
+        }
+
+        /* Custom scrollbars */
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Dropdown menus styling */
+        .custom-dropdown-menu {
+            position: absolute;
+            background: rgba(30, 32, 36, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5), inset 0 1px 1px rgba(255,255,255,0.1);
+            z-index: 100;
+            padding: 8px;
+            min-width: 180px;
+            display: none;
+            opacity: 0;
+            transform: scale(0.95) translateY(-10px);
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        .custom-dropdown-menu.active {
+            display: block;
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+
+        .custom-dropdown-item {
+            padding: 10px 16px;
+            border-radius: 8px;
+            color: #e2e8f0;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+
+        .custom-dropdown-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+        }
+
+        .custom-dropdown-item.selected {
+            background: rgba(255, 255, 255, 0.15);
+            color: #fff;
+            font-weight: 500;
+        }
+
+        /* Generation Screen Mock */
+        .mock-generation-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(10, 10, 12, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 28px;
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            color: white;
+            padding: 24px;
+            text-align: center;
+        }
+
+        .mock-generation-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .spinner-sparkle {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            margin-bottom: 24px;
+        }
+
+        .spinner-outer {
+            box-sizing: border-box;
+            width: 100%;
+            height: 100%;
+            border: 4px solid transparent;
+            border-top-color: #6366f1;
+            border-bottom-color: #ec4899;
+            border-radius: 50%;
+            animation: spin 1.5s linear infinite;
+        }
+
+        .spinner-inner {
+            position: absolute;
+            inset: 12px;
+            border: 4px solid transparent;
+            border-left-color: #3b82f6;
+            border-right-color: #10b981;
+            border-radius: 50%;
+            animation: spin-reverse 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes spin-reverse {
+            0% { transform: rotate(360deg); }
+            100% { transform: rotate(0deg); }
+        }
+
+        /* Custom cursor styling for carousel */
+        .cursor-grab:active {
+            cursor: grabbing;
+        }
+
+        /* Mock success UI layout */
+        .mock-success-ui {
+            width: 100%;
+            max-width: 280px;
+            height: 380px;
+            background: #1e1e24;
+            border: 6px solid #2e2e38;
+            border-radius: 36px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+            margin: 20px 0;
+            display: flex;
+            flex-direction: column;
+            transform: scale(0.9);
+            opacity: 0;
+            animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards 0.2s;
+        }
+
+        @keyframes popIn {
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* contenteditable placeholder */
+        .is-editor-empty::before {
+            content: attr(data-placeholder);
+            color: rgba(255, 255, 255, 0.35);
+            pointer-events: none;
+            position: absolute;
+        }
+    </style>
+</head>
+<body class="editor_dark" marginwidth="0" marginheight="0">
+<div id="root">
+    <div dir="ltr" class="flex h-svh flex-col bg-primary md:min-h-full md:flex-row md:overflow-hidden text-primary selection:bg-selection-bg selection:text-selection-text">
+        <div class="h-svh w-full text-foreground flex bg-primary relative">
+            
+
+
+            <main class="flex flex-1 flex-col overflow-y-auto">
+                <div class="dark editor_dark">
+                    <div class="relative min-h-screen bg-black font-['Google_Sans',sans-serif] text-white">
+                        
+                        <!-- Interactive Canvas Background -->
+                        <div class="pointer-events-none absolute inset-x-0 top-0 z-[1] h-screen" style="opacity: 1; transition: opacity 1.2s ease-in;">
+                            <canvas id="particle-canvas" aria-hidden="true" style="position: absolute; inset: 0px; width: 100%; height: 100%;"></canvas>
+                        </div>
+                        
+                        <!-- 3D Moving Nebula Video -->
+                        <div aria-hidden="true" class="pointer-events-none absolute inset-0 z-0">
+                            <video id="nebula-video" autoplay loop muted playsinline class="h-full w-full object-cover opacity-80">
+                                <source src="./assets/nebula.mp4" type="video/mp4">
+                            </video>
+                        </div>
+                        
+                        <!-- Hero Section -->
+                        <section id="hero" class="relative flex min-h-screen flex-col items-center justify-center overflow-hidden">
+                            
+                            <!-- Prompt Box Container -->
+                            <div id="prompt-box" class="relative z-[4] max-w-[900px] w-full px-6">
+                                <div class="create-box-hero relative">
+                                    
+                                    <!-- Mock Generation Overlay -->
+                                    <div id="generation-overlay" class="mock-generation-overlay">
+                                        <div id="gen-loading-state" class="flex flex-col items-center justify-center">
+                                            <div class="spinner-sparkle">
+                                                <div class="spinner-outer"></div>
+                                                <div class="spinner-inner"></div>
+                                            </div>
+                                            <h3 class="text-xl font-medium mb-2">Tasarımınız Hazırlanıyor...</h3>
+                                            <p class="text-sm text-white/60 max-w-[400px]">AI modeli yerleşimleri analiz ediyor, stilleri uyguluyor ve Auto Layout katmanlarını oluşturuyor.</p>
+                                        </div>
+                                        <div id="gen-success-state" class="hidden flex-col items-center justify-center">
+                                            <div class="w-12 h-12 rounded-full bg-emerald-500 flex items-center justify-center mb-4 text-white">
+                                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor" class="w-6 h-6">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                                                </svg>
+                                            </div>
+                                            <h3 class="text-xl font-medium mb-1">Arayüz Hazır!</h3>
+                                            <p class="text-xs text-white/50 mb-3">Mock arayüz başarıyla oluşturuldu.</p>
+                                            <div class="mock-success-ui">
+                                                <div class="h-12 bg-white/5 border-b border-white/10 px-4 flex items-center justify-between text-xs text-white/80">
+                                                    <span class="font-medium">Coffee Roasters</span>
+                                                    <span class="text-[10px] bg-indigo-500/20 text-indigo-400 px-2 py-0.5 rounded-full">3.5 Flash</span>
+                                                </div>
+                                                <div class="flex-1 p-4 flex flex-col gap-4 overflow-y-auto hide-scrollbar text-left text-xs">
+                                                    <div class="h-24 bg-white/5 rounded-2xl overflow-hidden relative">
+                                                        <div class="absolute inset-0 bg-cover bg-center" style="background-image: url('https://app-companion-430619.appspot.com/static/og.png'); filter: brightness(0.6)"></div>
+                                                        <div class="absolute bottom-3 left-3">
+                                                            <div class="text-[10px] text-indigo-300 font-semibold uppercase tracking-wider">Premium</div>
+                                                            <div class="font-medium text-white">Arabica Kahve Evi</div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="grid grid-cols-2 gap-2">
+                                                        <div class="p-3 bg-white/5 rounded-xl border border-white/5 flex flex-col gap-1">
+                                                            <span class="text-[10px] text-white/40">Kavrulma</span>
+                                                            <span class="font-medium text-white/90">Orta-Koyu</span>
+                                                        </div>
+                                                        <div class="p-3 bg-white/5 rounded-xl border border-white/5 flex flex-col gap-1">
+                                                            <span class="text-[10px] text-white/40">Asidite</span>
+                                                            <span class="font-medium text-white/90">Düşük</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+<div class="h-12 bg-white/5 border-t border-white/10 flex items-center justify-center">
+                                                    <button id="gen-reset-btn" class="w-full h-full text-xs font-semibold text-white/60 hover:text-white hover:bg-white/5 transition-colors">Yeniden Dene</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Prompt Box Form elements -->
+                                    <div class="flex w-full self-start md:border-none md:justify-center transition-all duration-300 rounded-3xl">
+                                        <div class="relative w-full">
+                                            <div role="presentation" class="flex w-full justify-between relative flex-col p-4 transition-all duration-200 rounded-3xl bg-surface-container backdrop-blur-glass text-primary border border-secondary min-h-[220px]">
+                                                <div class="flex w-full flex-nowrap gap-2 overflow-x-scroll no-scrollbar transition-all ease-in-out duration-300"></div>
+                                                <div class="relative flex flex-1 gap-2 create-tiptap mb-2 [&_.tiptap.ProseMirror]:pt-1">
+                                                    <div style="position: relative; width: 100%; overflow: auto;">
+                                                        <div class="tiptap-editor">
+                                                            <div contenteditable="true" role="textbox" translate="no" class="tiptap ProseMirror" tabindex="0" id="editor-textbox">
+                                                                <p id="editor-placeholder-p" data-placeholder="Hangi yerel mobil uygulamayı tasarlayalım?" class="is-empty is-editor-empty"><br class="ProseMirror-trailingBreak"></p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div>
+                                                    <input accept="image/png,.png,image/jpeg,.jpg,.jpeg,image/gif,.gif,image/webp,.webp,image/heic,.heic,image/heif,.heif,text/plain,.txt,text/markdown,.md,.markdown,text/html,.html,.htm,text/javascript,.js,.jsx,.ts,.tsx,application/json,.json,text/css,.css,text/x-scss,.scss,text/x-sass,.sass,text/less,.less,text/x-vue,.vue,text/x-svelte,.svelte,text/x-astro,.astro,text/mdx,.mdx,image/svg+xml,.svg,text/csv,.csv,text/vnd.mermaid,.mmd,.mermaid,application/x-figma,.fig" multiple="" tabindex="-1" type="file" style="border: 0px; clip: rect(0px, 0px, 0px, 0px); clip-path: inset(50%); height: 1px; margin: 0px -1px -1px 0px; overflow: hidden; padding: 0px; position: absolute; width: 1px; white-space: nowrap;">
+                                                    <div class="flex gap-2 flex-wrap items-center justify-between">
+                                                        <div class="flex items-center gap-2 flex-wrap">
+                                                            <div class="m-auto">
+                                                                <div>
+                                                                    <button type="button" tabindex="0" aria-haspopup="menu" aria-expanded="false" id="_r_o_" class="flex items-center justify-center outline-none select-none cursor-pointer focus-ring hover:bg-state-hover active:bg-state-pressed data-[popup-open]:bg-state-hover disabled:opacity-50 disabled:cursor-not-allowed rounded-full p-2 size-9">
+                                                                        <span class="text-inherit">
+                                                                            <svg xmlns="http://www.w3.org/2000/svg" width="18px" height="18px" fill="currentColor" viewBox="0 0 256 256"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"></path></svg>
+                                                                        </span>
+                                                                    </button>
+                                                                </div>
+                                                            </div>
+                                                            <div role="radiogroup" class="relative flex gap-1 p-0.5 rounded-[32px] bg-surface-container backdrop-blur-[40px] bg-transparent">
+                                                                <div class="flex-1">
+                                                                    <button type="button" role="radio" aria-checked="true" id="radio-app" class="relative flex-1 px-2 py-2 rounded-[32px] text-sm font-medium cursor-pointer transition-colors z-10 text-center text-primary" tabindex="0">
+                                                                        <div id="radio-app-active" class="absolute inset-0 z-0 bg-state-active rounded-[32px]" style="opacity: 1; transition: opacity 0.2s ease-in-out;"></div>
+                                                                        <span class="relative z-10">
+                                                                            <span class="flex items-center gap-1.5">
+                                                                                <span class="text-inherit">
+                                                                                    <svg xmlns="http://www.w3.org/2000/svg" width="16px" height="16px" fill="currentColor" viewBox="0 0 256 256"><path d="M176,16H80A24,24,0,0,0,56,40V216a24,24,0,0,0,24,24h96a24,24,0,0,0,24-24V40A24,24,0,0,0,176,16Zm8,200a8,8,0,0,1-8,8H80a8,8,0,0,1-8-8V40a8,8,0,0,1,8-8h96a8,8,0,0,1,8,8ZM168,56a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,56Z"></path></svg>
+                                                                                </span>Uygulama
+                                                                            </span>
+                                                                        </span>
+                                                                    </button>
+                                                                </div>
+                                                                <div class="flex-1">
+                                                                    <button type="button" role="radio" aria-checked="false" id="radio-web" class="relative flex-1 px-2 py-2 rounded-[32px] text-sm font-medium cursor-pointer transition-colors z-10 text-center text-secondary hover:text-primary hover:bg-state-hover" tabindex="0">
+                                                                        <div id="radio-web-active" class="absolute inset-0 z-0 bg-state-active rounded-[32px]" style="opacity: 0; transition: opacity 0.2s ease-in-out;"></div>
+                                                                        <span class="relative z-10">
+                                                                            <span class="flex items-center gap-1.5">
+                                                                                <span class="text-inherit">
+                                                                                    <svg xmlns="http://www.w3.org/2000/svg" width="16px" height="16px" fill="currentColor" viewBox="0 0 256 256"><path d="M208,40H48A24,24,0,0,0,24,64V176a24,24,0,0,0,24,24h72v16H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16H136V200h72a24,24,0,0,0,24-24V64A24,24,0,0,0,208,40ZM48,56H208a8,8,0,0,1,8,8v80H40V64A8,8,0,0,1,48,56ZM208,184H48a8,8,0,0,1-8-8V160H216v16A8,8,0,0,1,208,184Z"></path></svg>
+                                                                                </span>Web
+                                                                            </span>
+                                                                        </span>
+                                                                    </button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="relative">
+                                                            <div class="flex items-center gap-2 justify-end md:justify-normal w-full md:w-auto">
+                                                                <div>
+                                                                    <button type="button" tabindex="0" aria-haspopup="menu" aria-expanded="false" id="_r_v_" class="select-none focus-ring disabled:opacity-50 disabled:cursor-not-allowed p-2 flex items-center justify-center rounded-full bg-transparent hover:bg-state-hover active:bg-state-pressed data-[popup-open]:bg-state-pressed aspect-square transition-colors cursor-pointer shrink-0 outline-none h-9" style="transform: none;">
+                                                                        <span class="text-primary">
+                                                                            <svg xmlns="http://www.w3.org/2000/svg" width="18px" height="18px" fill="currentColor" viewBox="0 0 256 256"><path d="M200.77,53.89A103.27,103.27,0,0,0,128,24h-1.07A104,104,0,0,0,24,128c0,43,26.58,79.06,69.36,94.17A32,32,0,0,0,136,192a16,16,0,0,1,16-16h46.21a31.81,31.81,0,0,0,31.2-24.88,104.43,104.43,0,0,0,2.59-24A103.28,103.28,0,0,0,200.77,53.89Zm13,93.71A15.89,15.89,0,0,1,198.21,160H152a32,32,0,0,0-32,32,16,16,0,0,1-21.31,15.07C62.49,194.3,40,164,40,128a88,88,0,0,1,87.09-88h.9a88.35,88.35,0,0,1,88,87.25A88.86,88.86,0,0,1,213.81,147.6ZM140,76a12,12,0,1,1-12-12A12,12,0,0,1,140,76ZM96,100A12,12,0,1,1,84,88,12,12,0,0,1,96,100Zm0,56a12,12,0,1,1-12-12A12,12,0,0,1,96,156Zm88-56a12,12,0,1,1-12-12A12,12,0,0,1,184,100Z"></path></svg>
+                                                                        </span>
+                                                                    </button>
+                                                                </div>
+                                                                <div class="relative">
+                                                                    <button type="button" tabindex="0" aria-haspopup="menu" aria-expanded="false" id="model-picker-btn" class="flex items-center justify-center outline-none select-none cursor-pointer focus-ring hover:bg-state-hover active:bg-state-pressed disabled:opacity-50 disabled:cursor-not-allowed rounded-full gap-1.5 px-2.5 py-1.5 text-subtitle-sm text-primary bg-state-enabled shadow-sm relative overflow-visible backdrop-blur-glass data-[popup-open]:bg-state-pressed data-[popup-open]:border-transparent h-9" style="transform: none;">
+                                                                        <span style="transform: rotate(360deg);">
+                                                                            <svg width="20" height="20" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg" class="text-primary"><g clip-path="url(#clip0_2488_123)"><path d="M9 16.2C8.925 16.2 8.8625 16.175 8.8125 16.125C8.7625 16.075 8.725 16.0125 8.7 15.9375C8.5 15.15 8.1875 14.3937 7.7625 13.6687C7.35 12.9312 6.8625 12.275 6.3 11.7C5.725 11.125 5.06875 10.6312 4.33125 10.2187C3.60625 9.80625 2.85 9.5 2.0625 9.3C1.9875 9.275 1.925 9.2375 1.875 9.1875C1.825 9.1375 1.8 9.075 1.8 9C1.8 8.925 1.825 8.8625 1.875 8.8125C1.925 8.7625 1.9875 8.725 2.0625 8.7C2.85 8.5 3.60625 8.19375 4.33125 7.78125C5.05625 7.36875 5.7125 6.875 6.3 6.3C6.875 5.7375 7.36875 5.0875 7.78125 4.35C8.19375 3.6125 8.5 2.85 8.7 2.0625C8.725 1.9875 8.7625 1.925 8.8125 1.875C8.8625 1.825 8.925 1.8 9 1.8C9.075 1.8 9.1375 1.825 9.1875 1.875C9.2375 1.925 9.275 1.9875 9.3 2.0625C9.5 2.85 9.80625 3.6125 10.2188 4.35C10.6313 5.075 11.125 5.725 11.7 6.3C12.275 6.875 12.925 7.36875 13.65 7.78125C14.3875 8.19375 15.15 8.5 15.9375 8.7C16.0125 8.725 16.075 8.7625 16.125 8.8125C16.175 8.8625 16.2 8.925 16.2 9C16.2 9.075 16.175 9.1375 16.125 9.1875C16.075 9.2375 16.0125 9.275 15.9375 9.3C15.15 9.5 14.3875 9.80625 13.65 10.2187C12.9125 10.6312 12.2625 11.125 11.7 11.7C11.125 12.2875 10.6313 12.9437 10.2188 13.6687C9.80625 14.3937 9.5 15.15 9.3 15.9375C9.275 16.0125 9.2375 16.075 9.1875 16.125C9.1375 16.175 9.075 16.2 9 16.2Z" fill="currentColor"></path></g><defs><clipPath id="clip0_2488_123"><rect width="18" height="18" fill="white"></rect></clipPath></defs></svg></span>
+                                                                            <span>3 Flash</span>
+                                                                            <svg xmlns="http://www.w3.org/2000/svg" width="12px" height="12px" fill="currentColor" viewBox="0 0 256 256"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"></path></svg>
+                                                                    </button>
+                                                                    <div id="model-dropdown-menu" class="custom-dropdown-menu" style="left: 0; bottom: 45px; min-width: 160px;">
+                                                                        <div class="custom-dropdown-item selected" data-model="3 Flash">3 Flash</div>
+                                                                        <div class="custom-dropdown-item" data-model="3 Pro">3 Pro</div>
+                                                                        <div class="custom-dropdown-item" data-model="1.5 Pro">1.5 Pro</div>
+                                                                    </div>
+                                                                </div>
+                                                                <div>
+                                                                    <button type="button" class="flex items-center justify-center aspect-square rounded-full transition-all duration-150 ease-out enabled:hover:scale-m3-small-hover enabled:active:scale-m3-small-active size-9 bg-transparent text-primary hover:bg-state-hover active:bg-state-pressed" aria-label="Start Live Mode (Preview)">
+                                                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-[20px] leading-none"><path d="M18.062 14.5a1 1 0 1 1 1.732 1A9 9 0 0 1 13 19.942V22a1 1 0 0 1-2 0v-2.058A9 9 0 0 1 4.206 15.5a1 1 0 0 1 1.731-1 7.002 7.002 0 0 0 9.563 2.563 7.003 7.003 0 0 0 2.562-2.563ZM12 1a4.98 4.98 0 0 1 2.141.48 5.976 5.976 0 0 0-.89 1.795A3 3 0 0 0 9 6v5a3 3 0 0 0 6 0V9.47a5.992 5.992 0 0 0 2 1.186V11a5 5 0 0 1-9.992.257L7 11V6a5 5 0 0 1 5-5Zm7 0c.155 0 .283.121.304.275a4 4 0 0 0 3.42 3.414c.154.021.276.15.276.306a.315.315 0 0 1-.277.307 4 4 0 0 0-3.42 3.423A.312.312 0 0 1 19 9a.313.313 0 0 1-.304-.275 4 4 0 0 0-3.42-3.423.315.315 0 0 1-.276-.307c0-.156.122-.284.276-.306a4 4 0 0 0 3.418-3.414A.314.314 0 0 1 19 1Z"></path></svg>
+                                                                    </button>
+                                                                </div>
+                                                                <div>
+                                                                    <button type="button" id="submit-prompt-btn" class="flex items-center justify-center aspect-square rounded-full transition-all duration-150 ease-out enabled:hover:scale-m3-small-hover enabled:active:scale-m3-small-active size-9 cursor-not-allowed text-disabled bg-white/10" aria-label="Tasarımları oluşturun" aria-disabled="true" disabled>
+                                                                        <span class="text-inherit">
+                                                                            <svg xmlns="http://www.w3.org/2000/svg" width="16px" height="16px" fill="currentColor" viewBox="0 0 256 256"><path d="M208.49,120.49a12,12,0,0,1-17,0L140,69V216a12,12,0,0,1-24,0V69L64.49,120.49a12,12,0,0,1-17-17l72-72a12,12,0,0,1,17,0l72,72A12,12,0,0,1,208.49,120.49Z"></path></svg>
+                                                                        </span>
+                                                                    </button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Prompt suggestions slider -->
+                            <div class="relative z-[4] max-w-[900px] w-full px-6 mt-6">
+                                <div class="mt-4 py-2 px-1 flex flex-nowrap justify-start gap-2 overflow-x-auto hide-scrollbar animate-slide-up select-none cursor-grab active:cursor-grabbing" style="--slide-up-amount: 8px; mask-image: linear-gradient(to right, black calc(100% - 24px), transparent);" id="suggestions-carousel">
+                                    <div class="shrink-0">
+                                        <button type="button" class="suggestion-chip inline-flex items-center justify-center h-8 py-1.5 pl-2 pr-3 gap-2 rounded-full text-subtitle-sm backdrop-blur-glass bg-clip-border bg-state-enabled border border-secondary shadow-sm text-primary enabled:hover:bg-state-hover enabled:active:bg-state-pressed focus-ring" tabindex="0" style="max-width: 270px;">
+                                            <span class="text-inherit"><svg xmlns="http://www.w3.org/2000/svg" width="16px" height="16px" fill="currentColor" viewBox="0 0 256 256"><path d="M197.58,129.06,146,110l-19-51.62a15.92,15.92,0,0,0-29.88,0L78,110l-51.62,19a15.92,15.92,0,0,0,0,29.88L78,178l19,51.62a15.92,15.92,0,0,0,29.88,0L146,178l51.62-19a15.92,15.92,0,0,0,0-29.88ZM137,164.22a8,8,0,0,0-4.74,4.74L112,223.85,91.78,169A8,8,0,0,0,87,164.22L32.15,144,87,123.78A8,8,0,0,0,91.78,119L112,64.15,132.22,119a8,8,0,0,0,4.74,4.74L191.85,144ZM144,40a8,8,0,0,1,8-8h16V16a8,8,0,0,1,16,0V32h16a8,8,0,0,1,0,16H184V64a8,8,0,0,1-16,0V48H152A8,8,0,0,1,144,40ZM248,88a8,8,0,0,1-8,8h-8v8a8,8,0,0,1-16,0V96h-8a8,8,0,0,1,0-16h8V72a8,8,0,0,1,16,0v8h8A8,8,0,0,1,248,88Z"></path></svg></span>
+                                            <span class="text-nowrap truncate min-w-0">Make a catalog page with seasonal home decor items, listed in a minimalist grid layout with images, with seasons as filters. Light orange theme</span>
+                                        </button>
+                                    </div>
+                                    <div class="shrink-0">
+                                        <button type="button" class="suggestion-chip inline-flex items-center justify-center h-8 py-1.5 pl-2 pr-3 gap-2 rounded-full text-subtitle-sm backdrop-blur-glass bg-clip-border bg-state-enabled border border-secondary shadow-sm text-primary enabled:hover:bg-state-hover enabled:active:bg-state-pressed focus-ring" tabindex="0" style="max-width: 270px;">
+                                            <span class="text-inherit"><svg xmlns="http://www.w3.org/2000/svg" width="16px" height="16px" fill="currentColor" viewBox="0 0 256 256"><path d="M197.58,129.06,146,110l-19-51.62a15.92,15.92,0,0,0-29.88,0L78,110l-51.62,19a15.92,15.92,0,0,0,0,29.88L78,178l19,51.62a15.92,15.92,0,0,0,29.88,0L146,178l51.62-19a15.92,15.92,0,0,0,0-29.88ZM137,164.22a8,8,0,0,0-4.74,4.74L112,223.85,91.78,169A8,8,0,0,0,87,164.22L32.15,144,87,123.78A8,8,0,0,0,91.78,119L112,64.15,132.22,119a8,8,0,0,0,4.74,4.74L191.85,144ZM144,40a8,8,0,0,1,8-8h16V16a8,8,0,0,1,16,0V32h16a8,8,0,0,1,0,16H184V64a8,8,0,0,1-16,0V48H152A8,8,0,0,1,144,40ZM248,88a8,8,0,0,1-8,8h-8v8a8,8,0,0,1-16,0V96h-8a8,8,0,0,1,0-16h8V72a8,8,0,0,1,16,0v8h8A8,8,0,0,1,248,88Z"></path></svg></span>
+                                            <span class="text-nowrap truncate min-w-0">A social feed for a neighborhood dog walking app where owners share photos and rate parks, with a warm friendly color palette</span>
+                                        </button>
+                                    </div>
+                                    <div class="shrink-0">
+                                        <button type="button" class="suggestion-chip inline-flex items-center justify-center h-8 py-1.5 pl-2 pr-3 gap-2 rounded-full text-subtitle-sm backdrop-blur-glass bg-clip-border bg-state-enabled border border-secondary shadow-sm text-primary enabled:hover:bg-state-hover enabled:active:bg-state-pressed focus-ring" tabindex="0" style="max-width: 270px; transform: none;">
+                                            <span class="text-inherit"><svg xmlns="http://www.w3.org/2000/svg" width="16px" height="16px" fill="currentColor" viewBox="0 0 256 256"><path d="M197.58,129.06,146,110l-19-51.62a15.92,15.92,0,0,0-29.88,0L78,110l-51.62,19a15.92,15.92,0,0,0,0,29.88L78,178l19,51.62a15.92,15.92,0,0,0,29.88,0L146,178l51.62-19a15.92,15.92,0,0,0,0-29.88ZM137,164.22a8,8,0,0,0-4.74,4.74L112,223.85,91.78,169A8,8,0,0,0,87,164.22L32.15,144,87,123.78A8,8,0,0,0,91.78,119L112,64.15,132.22,119a8,8,0,0,0,4.74,4.74L191.85,144ZM144,40a8,8,0,0,1,8-8h16V16a8,8,0,0,1,16,0V32h16a8,8,0,0,1,0,16H184V64a8,8,0,0,1-16,0V48H152A8,8,0,0,1,144,40ZM248,88a8,8,0,0,1-8,8h-8v8a8,8,0,0,1-16,0V96h-8a8,8,0,0,1,0-16h8V72a8,8,0,0,1,16,0v8h8A8,8,0,0,1,248,88Z"></path></svg></span>
+                                            <span class="text-nowrap truncate min-w-0">A browse tab for a mobile app for romance and date night ideas</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        
+        // ------------------
+        // PARTICLE CANVAS ANIMATION
+        // ------------------
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let mouse = { x: null, y: null, radius: 150 };
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initParticles();
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        // Track cursor
+        window.addEventListener('mousemove', function(e) {
+            mouse.x = e.x;
+            mouse.y = e.y;
+        });
+
+        window.addEventListener('mouseleave', function() {
+            mouse.x = null;
+            mouse.y = null;
+        });
+
+        class Particle {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.baseX = x;
+                this.baseY = y;
+                this.size = Math.random() * 2 + 1;
+                this.density = (Math.random() * 30) + 15;
+                this.color = 'rgba(255, 255, 255, ' + (Math.random() * 0.4 + 0.1) + ')';
+            }
+
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            update() {
+                let dx = mouse.x - this.x;
+                let dy = mouse.y - this.y;
+                let distance = Math.sqrt(dx * dx + dy * dy);
+                let forceDirectionX = dx / distance;
+                let forceDirectionY = dy / distance;
+                
+                // Repulsion force
+                let maxDistance = mouse.radius;
+                let force = (maxDistance - distance) / maxDistance;
+                let directionX = forceDirectionX * force * this.density;
+                let directionY = forceDirectionY * force * this.density;
+
+                if (distance < mouse.radius) {
+                    this.x -= directionX;
+                    this.y -= directionY;
+                } else {
+                    if (this.x !== this.baseX) {
+                        let dxBase = this.x - this.baseX;
+                        this.x -= dxBase / 10;
+                    }
+                    if (this.y !== this.baseY) {
+                        let dyBase = this.y - this.baseY;
+                        this.y -= dyBase / 10;
+                    }
+                }
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            // Create particles scattered in a grid layout across the entire canvas height
+            const step = 45;
+            for (let y = 0; y < canvas.height; y += step) {
+                for (let x = 0; x < canvas.width; x += step) {
+                    // Wave-like shape
+                    let yOffset = Math.sin(x * 0.005) * 40;
+                    particles.push(new Particle(x, y + yOffset));
+                }
+            }
+        }
+        
+        // Initial setup
+        resizeCanvas();
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].draw();
+                particles[i].update();
+            }
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // ------------------
+        // HEADER INTERACTIVITY (scroll blur removed - navbar deleted)
+        // ------------------
+        const mainContainer = document.querySelector('main');
+
+
+        // ------------------
+        // PROMPT BOX EDITOR & SUBMIT WIDGETS
+        // ------------------
+        const textbox = document.getElementById('editor-textbox');
+        const submitBtn = document.getElementById('submit-prompt-btn');
+
+        // Manage contenteditable state and button status
+        textbox.addEventListener('input', function() {
+            const hasText = textbox.innerText.trim().length > 0;
+            let pEl = textbox.querySelector('p');
+            
+            if (hasText) {
+                if (pEl) pEl.classList.remove('is-empty', 'is-editor-empty');
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('cursor-not-allowed', 'text-disabled', 'opacity-50');
+                submitBtn.classList.add('bg-white', 'text-black', 'hover:scale-105', 'active:scale-95', 'cursor-pointer');
+            } else {
+                const activeTab = document.getElementById('radio-web').getAttribute('aria-checked') === 'true' ? 'web' : 'app';
+                const placeholderText = activeTab === 'web' ? 'Hangi web sitesini veya web uygulamasını tasarlayalım?' : 'Hangi yerel mobil uygulamayı tasarlayalım?';
+                
+                if (!pEl) {
+                    textbox.innerHTML = `<p id="editor-placeholder-p" class="is-empty is-editor-empty" data-placeholder="${placeholderText}"><br class="ProseMirror-trailingBreak"></p>`;
+                } else {
+                    pEl.classList.add('is-empty', 'is-editor-empty');
+                    pEl.setAttribute('data-placeholder', placeholderText);
+                    if (!pEl.querySelector('.ProseMirror-trailingBreak')) {
+                        pEl.innerHTML = '<br class="ProseMirror-trailingBreak">';
+                    }
+                }
+                submitBtn.disabled = true;
+                submitBtn.classList.add('cursor-not-allowed', 'text-disabled', 'opacity-50');
+                submitBtn.classList.remove('bg-white', 'text-black', 'hover:scale-105', 'active:scale-95', 'cursor-pointer');
+            }
+        });
+
+        // App/Web sliding tab toggling
+        const appBtn = document.getElementById('radio-app');
+        const webBtn = document.getElementById('radio-web');
+        const appActiveBg = document.getElementById('radio-app-active');
+        const webActiveBg = document.getElementById('radio-web-active');
+
+        appBtn.addEventListener('click', function() {
+            appBtn.setAttribute('aria-checked', 'true');
+            webBtn.setAttribute('aria-checked', 'false');
+            appBtn.classList.add('text-primary');
+            appBtn.classList.remove('text-secondary');
+            webBtn.classList.add('text-secondary', 'hover:text-primary', 'hover:bg-state-hover');
+            webBtn.classList.remove('text-primary');
+            if (appActiveBg) appActiveBg.style.opacity = '1';
+            if (webActiveBg) webActiveBg.style.opacity = '0';
+            const pEl = textbox.querySelector('p');
+            if (pEl) {
+                pEl.setAttribute('data-placeholder', 'Hangi yerel mobil uygulamayı tasarlayalım?');
+                if (pEl.classList.contains('is-editor-empty')) {
+                    pEl.innerHTML = '<br class="ProseMirror-trailingBreak">';
+                }
+            }
+        });
+
+        webBtn.addEventListener('click', function() {
+            appBtn.setAttribute('aria-checked', 'false');
+            webBtn.setAttribute('aria-checked', 'true');
+            webBtn.classList.add('text-primary');
+            webBtn.classList.remove('text-secondary', 'hover:text-primary', 'hover:bg-state-hover');
+            appBtn.classList.add('text-secondary', 'hover:text-primary', 'hover:bg-state-hover');
+            appBtn.classList.remove('text-primary');
+            if (appActiveBg) appActiveBg.style.opacity = '0';
+            if (webActiveBg) webActiveBg.style.opacity = '1';
+            const pEl = textbox.querySelector('p');
+            if (pEl) {
+                pEl.setAttribute('data-placeholder', 'Hangi web sitesini veya web uygulamasını tasarlayalım?');
+                if (pEl.classList.contains('is-editor-empty')) {
+                    pEl.innerHTML = '<br class="ProseMirror-trailingBreak">';
+                }
+            }
+        });
+
+        // Model Picker dropdown selection
+        const modelBtn = document.getElementById('model-picker-btn');
+        const modelMenu = document.getElementById('model-dropdown-menu');
+        const selectedModelSpan = modelBtn.querySelector('span');
+
+        modelBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            modelMenu.classList.toggle('active');
+        });
+
+        modelMenu.querySelectorAll('.custom-dropdown-item').forEach(item => {
+            item.addEventListener('click', function() {
+                // Update selected model item state
+                modelMenu.querySelectorAll('.custom-dropdown-item').forEach(i => i.classList.remove('selected'));
+                item.classList.add('selected');
+                
+                // Update display label
+                const name = item.getAttribute('data-model');
+                selectedModelSpan.innerText = name;
+                modelMenu.classList.remove('active');
+            });
+        });
+
+        document.addEventListener('click', function() {
+            modelMenu.classList.remove('active');
+        });
+
+        // Submit generation logic mockup
+        const overlay = document.getElementById('generation-overlay');
+        const loadState = document.getElementById('gen-loading-state');
+        const successState = document.getElementById('gen-success-state');
+        const resetBtn = document.getElementById('gen-reset-btn');
+
+        submitBtn.addEventListener('click', function() {
+            if (submitBtn.disabled) return;
+            overlay.classList.add('active');
+            loadState.style.display = 'flex';
+            successState.classList.add('hidden');
+            successState.style.display = 'none';
+
+            // Simulate generation delay
+            setTimeout(() => {
+                loadState.style.display = 'none';
+                successState.classList.remove('hidden');
+                successState.style.display = 'flex';
+            }, 3000);
+        });
+
+        resetBtn.addEventListener('click', function() {
+            overlay.classList.remove('active');
+            textbox.innerHTML = '<p id="editor-placeholder-p" class="is-empty is-editor-empty" data-placeholder="Hangi yerel mobil uygulamayı tasarlayalım?"><br class="ProseMirror-trailingBreak"></p>';
+            textbox.dispatchEvent(new Event('input'));
+        });
+
+        // ------------------
+        // SUGGESTIONS CAROUSEL CLICKS
+        // ------------------
+        const suggestionChips = document.querySelectorAll('.suggestion-chip');
+        suggestionChips.forEach(chip => {
+            chip.addEventListener('click', function() {
+                const text = chip.querySelector('span:last-child').innerText.trim();
+                textbox.innerHTML = `<p>${text}</p>`;
+                textbox.dispatchEvent(new Event('input'));
+                
+                // Scroll focus
+                window.scrollTo({
+                    top: textbox.getBoundingClientRect().top + window.scrollY - 180,
+                    behavior: 'smooth'
+                });
+                textbox.focus();
+            });
+        });
+
+        // Horizontal Drag to Scroll Support
+        const carousel = document.getElementById('suggestions-carousel');
+        let isDown = false;
+        let startX;
+        let scrollLeft;
+
+        carousel.addEventListener('mousedown', (e) => {
+            isDown = true;
+            startX = e.pageX - carousel.offsetLeft;
+            scrollLeft = carousel.scrollLeft;
+        });
+        carousel.addEventListener('mouseleave', () => {
+            isDown = false;
+        });
+        carousel.addEventListener('mouseup', () => {
+            isDown = false;
+        });
+        carousel.addEventListener('mousemove', (e) => {
+            if(!isDown) return;
+            e.preventDefault();
+            const x = e.pageX - carousel.offsetLeft;
+            const walk = (x - startX) * 1.5;
+            carousel.scrollLeft = scrollLeft - walk;
+        });
+    });
+</script>
+</body>
+</html>
