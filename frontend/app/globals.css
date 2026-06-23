@@ -176,9 +176,42 @@
   animation: line-in 0.35s ease both;
 }
 
+/* db-stack loader: brand-icon layers fall and stack one by one, then loop */
+@keyframes db-stack-fall {
+  0%, 8% {
+    transform: translateY(-9px);
+    opacity: 0;
+  }
+  28% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  35% {
+    transform: translateY(-1px);
+  }
+  42%, 78% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  90% {
+    transform: translateY(-2px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(-9px);
+    opacity: 0;
+  }
+}
+.db-loader-layer {
+  transform-origin: center;
+  animation: db-stack-fall 2s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .aurora-wave,
-  .line-in {
+  .line-in,
+  .db-loader-layer {
     animation: none;
+    opacity: 1;
   }
 }

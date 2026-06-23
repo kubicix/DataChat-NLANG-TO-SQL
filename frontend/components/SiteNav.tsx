@@ -1,4 +1,4 @@
-import { Bell, Sparkles } from "lucide-react";
+import { Bell } from "lucide-react";
 
 import { Brand } from "./Brand";
 
@@ -34,10 +34,6 @@ export function SiteNav() {
           className="glass flex size-9 cursor-pointer items-center justify-center rounded-full text-muted transition-colors duration-300 hover:text-fg"
         >
           <Bell className="size-4" />
-        </button>
-        <button className="gradient-ring flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium text-fg transition-transform duration-300 active:scale-95">
-          <Sparkles className="size-4 text-lavender" />
-          Analyze
         </button>
       </div>
     </header>

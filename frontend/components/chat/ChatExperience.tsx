@@ -107,7 +107,7 @@ export function ChatExperience() {
         <div ref={bottomRef} />
       </div>
 
-      <div className="sticky bottom-0 z-10 bg-gradient-to-t from-night via-night/90 to-transparent pb-5 pt-3">
+      <div className="sticky bottom-0 z-10 pb-5 pt-3">
         <PromptBar onSubmit={ask} busy={busy} />
         <ConnectionHint connected={connected} />
       </div>

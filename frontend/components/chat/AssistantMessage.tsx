@@ -1,9 +1,11 @@
 "use client";
 
-import { AlertTriangle, Database, Loader2, Table2 } from "lucide-react";
+import { AlertTriangle, Database, Table2 } from "lucide-react";
 
 import type { AssistantTurn } from "@/lib/types";
 
+import { DbStackLoader } from "./DbStackLoader";
+import { Markdown } from "./Markdown";
 import { ResultChart } from "./ResultChart";
 import { ResultTable } from "./ResultTable";
 import { ThinkingLog } from "./ThinkingLog";
@@ -50,13 +52,11 @@ export function AssistantMessage({ turn }: { turn: AssistantTurn }) {
         </div>
       )}
 
-      {turn.summary && (
-        <p className="leading-relaxed text-fg/95">{turn.summary}</p>
-      )}
+      {turn.summary && <Markdown text={turn.summary} />}
 
       {turn.status !== "done" && turn.status !== "error" && !turn.summary && (
         <div className="flex items-center gap-2 text-sm text-muted">
-          <Loader2 className="size-4 animate-spin text-lavender" />
+          <DbStackLoader />
           <span>Preparing response...</span>
         </div>
       )}
