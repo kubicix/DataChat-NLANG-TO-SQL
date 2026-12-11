@@ -18,12 +18,25 @@ class OllamaClient(LLMClient):
         self.base_url = (base_url or resolve_ollama_base_url()).rstrip("/")
 
     def _payload(self, messages: list[Message], stream: bool) -> dict:
-        return {
+        # Only request thinking channel for reasoning models (e.g. deepseek-r1).
+        # Standard models (like gemma, qwen) don't support it or can behave unpredictably.
+        use_think = "r1" in self.model.lower() or "deepseek" in self.model.lower()
+        
+        payload = {
             "model": self.model,
             "messages": messages,
             "stream": stream,
-            "think": True,
+            "keep_alive": -1,  # Keep the model in memory to avoid 10-15s loading delay
+            "options": {
+                "temperature": 0.0,  # Lower temperature for faster, more deterministic SQL & summary
+                "num_ctx": 4096,     # Sufficient context window for database schemas
+            }
         }
+        
+        if use_think:
+            payload["think"] = True
+            
+        return payload
 
     async def generate(self, messages: list[Message]) -> str:
         async with httpx.AsyncClient(timeout=_TIMEOUT) as client:

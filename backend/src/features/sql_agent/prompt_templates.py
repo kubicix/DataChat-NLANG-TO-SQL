@@ -88,8 +88,9 @@ def build_summary_messages(
     sample = rows[:_SUMMARY_ROW_SAMPLE]
     system = (
         "You are a data analyst. Summarize the SQL results below in clear, concise English "
-        "to directly answer the user's question. Highlight the key numbers. Do not repeat the "
-        "table row by row."
+        "to directly answer the user's question. Highlight the key numbers. Keep your response "
+        "extremely brief (maximum 2-3 sentences). Do not repeat the table row by row, and do not "
+        "include introductory or conversational filler."
     )
     user = (
         f"Question: {question}\n"
