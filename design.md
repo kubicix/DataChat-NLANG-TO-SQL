@@ -81,19 +81,19 @@ DataChat için belirlenen resmi logo **The Query Cylinder (Veritabanı ve Sohbet
 
 ## 📂 Üretilen Logo Varlıkları (Logo Assets)
 
-Projenin frontend tarafında (Next.js) ihtiyaç duyulacak tüm standart logo boyutları şeffaf arka planlı (RGBA) olarak üretilmiş ve [logos](file:///c:/Users/kubicix/Desktop/scorpii/Scorpii%20Nebula/logos) klasörü altına kaydedilmiştir:
+Projenin frontend tarafında (Next.js) ihtiyaç duyulacak tüm standart logo boyutları şeffaf arka planlı (RGBA) olarak üretilmiş ve [logos](logos) klasörü altına kaydedilmiştir:
 
 | Dosya Adı | Boyut | Kullanım Alanı | Format |
 | :--- | :--- | :--- | :--- |
-| [logo_master.png](file:///c:/Users/kubicix/Desktop/scorpii/Scorpii%20Nebula/logos/logo_master.png) | 512x512 | Yüksek çözünürlüklü ana logo | PNG (Transparent) |
-| [logo_192.png](file:///c:/Users/kubicix/Desktop/scorpii/Scorpii%20Nebula/logos/logo_192.png) | 192x192 | PWA Web App Manifest / Android İkonu | PNG (Transparent) |
-| [logo_180.png](file:///c:/Users/kubicix/Desktop/scorpii/Scorpii%20Nebula/logos/logo_180.png) | 180x180 | iOS Apple Touch Icon | PNG (Transparent) |
-| [logo_32.png](file:///c:/Users/kubicix/Desktop/scorpii/Scorpii%20Nebula/logos/logo_32.png) | 32x32 | Standart Tarayıcı Favicon (PNG) | PNG (Transparent) |
-| [logo_16.png](file:///c:/Users/kubicix/Desktop/scorpii/Scorpii%20Nebula/logos/logo_16.png) | 16x16 | Küçük Tarayıcı Favicon (PNG) | PNG (Transparent) |
-| [favicon.ico](file:///c:/Users/kubicix/Desktop/scorpii/Scorpii%20Nebula/logos/favicon.ico) | 16x16 & 32x32 | Klasik Tarayıcı Favicon | ICO (Multi-resolution) |
+| [logo_master.png](logos/logo_master.png) | 512x512 | Yüksek çözünürlüklü ana logo | PNG (Transparent) |
+| [logo_192.png](logos/logo_192.png) | 192x192 | PWA Web App Manifest / Android İkonu | PNG (Transparent) |
+| [logo_180.png](logos/logo_180.png) | 180x180 | iOS Apple Touch Icon | PNG (Transparent) |
+| [logo_32.png](logos/logo_32.png) | 32x32 | Standart Tarayıcı Favicon (PNG) | PNG (Transparent) |
+| [logo_16.png](logos/logo_16.png) | 16x16 | Küçük Tarayıcı Favicon (PNG) | PNG (Transparent) |
+| [favicon.ico](logos/favicon.ico) | 16x16 & 32x32 | Klasik Tarayıcı Favicon | ICO (Multi-resolution) |
 
 ### Resmi Logo Görseli:
 Below is the transparent official high-resolution logo preview:
 
-![DataChat Official Logo](file:///c:/Users/kubicix/Desktop/scorpii/Scorpii%20Nebula/logos/logo_master.png)
+![DataChat Official Logo](logos/logo_master.png)
 

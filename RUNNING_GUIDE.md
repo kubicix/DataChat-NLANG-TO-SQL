@@ -7,7 +7,7 @@ Quick start for running the DataChat Text-to-SQL chatbot locally with Gemma 4 12
 - **Ollama** installed and running with `gemma4:12b` model
 - **Python 3.13+** with `uv` package manager
 - **Node.js 18+** with `npm`
-- **Database:** SQLite (Chinook sample DB included at `backend/chinook.db`)
+- **Database:** SQLite (Chinook sample DB at `backend/chinook.db` — download it, see `SETUP_REQUIREMENTS.md`)
 
 ## Verify Ollama Setup
 
@@ -26,7 +26,7 @@ ollama ps
 
 1. **Navigate to backend directory:**
    ```powershell
-   cd "C:\Users\kubicix\Desktop\scorpii\Scorpii Nebula\backend"
+   cd backend
    ```
 
 2. **Create virtual environment and install dependencies (first time only):**
@@ -60,7 +60,7 @@ ollama ps
 
 1. **Open a new PowerShell window and navigate to frontend:**
    ```powershell
-   cd "C:\Users\kubicix\Desktop\scorpii\Scorpii Nebula\frontend"
+   cd frontend
    ```
 
 2. **Install dependencies (first time only):**
@@ -195,14 +195,14 @@ To shut down and restart both services:
 **PowerShell 1 (Backend):**
 ```powershell
 # Press Ctrl+C to stop
-cd "C:\Users\kubicix\Desktop\scorpii\Scorpii Nebula\backend"
+cd backend
 uv run uvicorn src.main:app --port 8000
 ```
 
 **PowerShell 2 (Frontend):**
 ```powershell
 # Press Ctrl+C to stop
-cd "C:\Users\kubicix\Desktop\scorpii\Scorpii Nebula\frontend"
+cd frontend
 npm run dev
 ```
 

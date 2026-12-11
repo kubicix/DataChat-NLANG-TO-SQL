@@ -17,7 +17,7 @@ The product language is **English** throughout (prompts, summaries, errors, UI).
 ## Repository layout
 
 ```
-Scorpii Nebula/
+DataChat/
 ├── backend/                 # FastAPI service (Python, uv)
 ├── frontend/                # Next.js app (App Router, TS, Tailwind v4)
 ├── .claude/skills/          # datachat-backend / datachat-frontend best-practice skills
